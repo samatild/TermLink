@@ -1,0 +1,48 @@
+* {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+}
+
+html,
+body {
+  max-width: 100vw;
+  overflow-x: hidden;
+  background: #000000;
+}
+
+body {
+  color: #00ff41;
+  font-family: 'VT323', 'Share Tech Mono', 'Courier New', monospace;
+}
+
+/* Custom scrollbar global */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #001000;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #00ff41;
+  border-radius: 4px;
+  box-shadow: 0 0 6px #00ff41;
+}
+
+/* Selection */
+::selection {
+  background: #00ff41;
+  color: #000000;
+}
+
+/* Links */
+a {
+  color: #00ff41;
+  text-decoration: none;
+}
+
+a:hover {
+  text-shadow: 0 0 10px #00ff41;
+}

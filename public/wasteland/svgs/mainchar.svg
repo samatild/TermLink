@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <g fill="none" stroke="#39FF14" stroke-width="2" stroke-linecap="square">
+
+    <!-- Head (boxy terminal style) -->
+    <rect x="8" y="8" width="16" height="16"/>
+
+    <!-- Eyes (glowing blocks) -->
+    <rect x="11" y="13" width="3" height="2"/>
+    <rect x="18" y="13" width="3" height="2"/>
+
+    <!-- Mouth (grim terminal line) -->
+    <path d="M11 19 H21"/>
+
+    <!-- Antenna / connector -->
+    <path d="M16 8 V5"/>
+    <path d="M14 5 H18"/>
+
+    <!-- Side vents (tech feel) -->
+    <path d="M8 12 H6"/>
+    <path d="M8 16 H6"/>
+    <path d="M26 12 H24"/>
+    <path d="M26 16 H24"/>
+
+  </g>
+</svg>

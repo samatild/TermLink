@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <g fill="none" stroke="#39FF14" stroke-width="2" stroke-linecap="square">
+
+    <!-- Chip body -->
+    <rect x="10" y="10" width="12" height="12"/>
+
+    <!-- Pins -->
+    <path d="M12 8 V10"/>
+    <path d="M16 8 V10"/>
+    <path d="M20 8 V10"/>
+
+    <path d="M12 22 V24"/>
+    <path d="M16 22 V24"/>
+    <path d="M20 22 V24"/>
+
+    <!-- Boost arrow -->
+    <path d="M16 18 V12"/>
+    <path d="M14 14 L16 12 L18 14"/>
+
+  </g>
+</svg>

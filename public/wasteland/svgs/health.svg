@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <g fill="none" stroke="#39FF14" stroke-width="2" stroke-linecap="square">
+
+    <!-- Bottle neck -->
+    <rect x="13" y="4" width="6" height="4"/>
+
+    <!-- Bottle body -->
+    <path d="M11 8 H21 L22 12 L21 26 H11 L10 12 Z"/>
+
+    <!-- Label stripe -->
+    <path d="M12 16 H20"/>
+
+    <!-- Radiation hint (subtle) -->
+    <path d="M16 12 V14"/>
+    <path d="M14 13 H18"/>
+
+  </g>
+</svg>

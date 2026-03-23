@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <g fill="none" stroke="#39FF14" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Main body -->
+    <path d="M10 14 Q16 9 22 14 Q24 18 22 22 Q16 25 10 22 Q8 18 10 14z" />
+    <!-- Lens -->
+    <circle cx="16" cy="18" r="3"/>
+    <path d="M15 18 h2" />
+
+    <!-- Antenna -->
+    <path d="M16 11 L16 8" />
+    <path d="M16 8 L18 6" />
+
+    <!-- Legs -->
+    <path d="M10 18 L6 16" />
+    <path d="M10 20 L6 22" />
+    <path d="M22 18 L26 16" />
+    <path d="M22 20 L26 22" />
+
+    <!-- Feet claws -->
+    <path d="M5 15 L6 16 L5 17" />
+    <path d="M5 21 L6 22 L5 23" />
+    <path d="M27 15 L26 16 L27 17" />
+    <path d="M27 21 L26 22 L27 23" />
+  </g>
+</svg>

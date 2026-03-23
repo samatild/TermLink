@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <g fill="none" stroke="#39FF14" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Body -->
+    <path d="M8 18 Q10 13 15 13 H19 Q23 13 24 18 Q23 22 19 22 H15 Q10 22 8 18z" />
+
+    <!-- Head + jaw -->
+    <path d="M7 17 L4 15 L6 13 L9 14" />
+    <path d="M7 17 L4 19 L6 21 L9 20" />
+    <!-- Horn -->
+    <path d="M6 13 L5 11" />
+
+    <!-- Eye -->
+    <path d="M7.5 16 h1" />
+
+    <!-- Dorsal spikes -->
+    <path d="M14 13 L13 11" />
+    <path d="M17 13 L17 11" />
+    <path d="M20 13 L21 11" />
+
+    <!-- Legs -->
+    <path d="M11 22 L10 27" />
+    <path d="M15 22 L15 28" />
+    <path d="M19 22 L19 28" />
+    <path d="M23 22 L24 27" />
+
+    <!-- Tail -->
+    <path d="M24 18 Q28 18 28 22 Q28 25 25 26" />
+  </g>
+</svg>

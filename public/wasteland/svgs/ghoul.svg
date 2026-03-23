@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <g fill="none" stroke="#39FF14" stroke-width="2" stroke-linecap="square">
+
+    <!-- Head (deformed, not perfect circle) -->
+    <path d="M13 5 H18 L20 7 L19 10 L14 11 L12 9 Z"/>
+
+    <!-- Eyes (uneven / hollow) -->
+    <path d="M14 8 h1"/>
+    <path d="M17 9 h2"/>
+
+    <!-- Mouth (broken / jagged) -->
+    <path d="M14 10 L16 11 L18 10"/>
+
+    <!-- Torso (slouched, asymmetrical) -->
+    <path d="M10 15 L15 13 L21 15 L20 24 L11 24 Z"/>
+
+    <!-- Left arm (long / dragging) -->
+    <path d="M10 17 L6 22"/>
+
+    <!-- Right arm (short / bent) -->
+    <path d="M21 17 L24 19"/>
+
+    <!-- Legs (uneven stance) -->
+    <path d="M13 24 L12 30"/>
+    <path d="M18 24 L20 29"/>
+
+  </g>
+</svg>
