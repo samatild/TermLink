@@ -64,6 +64,27 @@
   animation: ledPulse 2.5s ease-in-out infinite;
 }
 
+/* Mute toggle button on bezel */
+.muteToggle {
+  position: absolute;
+  bottom: 5px;
+  left: 28px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 14px;
+  padding: 2px 4px;
+  opacity: 0.35;
+  transition: opacity 0.2s ease;
+  z-index: 20;
+  filter: grayscale(1) brightness(1.5);
+  line-height: 1;
+}
+
+.muteToggle:hover {
+  opacity: 0.7;
+}
+
 /* === CRT SCREEN === */
 .crtScreen {
   position: relative;
@@ -127,6 +148,49 @@
   margin-bottom: 2px;
 }
 
+.terminalBodyGame {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 0;
+}
+
+/* === POWER ON SCREEN === */
+.powerOnBody {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  user-select: none;
+}
+
+.powerOnText {
+  font-family: 'VT323', 'Share Tech Mono', monospace;
+  font-size: 22px;
+  color: #00ff41;
+  text-shadow: 0 0 8px rgba(0, 255, 65, 0.5);
+  letter-spacing: 3px;
+  margin-bottom: 6px;
+}
+
+.powerOnSub {
+  font-family: 'VT323', 'Share Tech Mono', monospace;
+  font-size: 14px;
+  color: rgba(0, 255, 65, 0.4);
+  letter-spacing: 2px;
+  margin-bottom: 40px;
+}
+
+.powerOnAction {
+  font-family: 'VT323', 'Share Tech Mono', monospace;
+  font-size: 18px;
+  color: #00ff41;
+  text-shadow: 0 0 10px rgba(0, 255, 65, 0.5);
+  animation: bootBlink 1.2s step-end infinite;
+}
+
 .terminalBody::-webkit-scrollbar {
   width: 6px;
 }
@@ -165,6 +229,17 @@
   text-shadow: 0 0 4px rgba(0, 255, 65, 0.5);
 }
 
+/* === BOOT CURSOR === */
+.bootCursor {
+  color: #00ff41;
+  animation: bootBlink 0.6s step-end infinite;
+}
+
+@keyframes bootBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
 /* === COMMAND INPUT === */
 .promptLine {
   display: flex;
@@ -195,6 +270,22 @@
 .commandInput::selection {
   background: #00ff41;
   color: #000000;
+}
+
+/* Clickable links in terminal output */
+.termLink {
+  color: #00ffff;
+  text-decoration: none;
+  text-shadow: 0 0 4px rgba(0, 255, 255, 0.4);
+  cursor: pointer;
+  border-bottom: 1px solid rgba(0, 255, 255, 0.2);
+  transition: all 0.15s ease;
+}
+
+.termLink:hover {
+  color: #66ffff;
+  text-shadow: 0 0 8px rgba(0, 255, 255, 0.6);
+  border-bottom-color: rgba(0, 255, 255, 0.5);
 }
 
 /* === SCREEN EFFECT LAYERS === */

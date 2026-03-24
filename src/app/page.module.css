@@ -26,6 +26,20 @@
   pointer-events: none;
 }
 
+/* Full-page vignette — darkens edges like a CRT room */
+.main::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at center,
+    transparent 40%,
+    rgba(0, 0, 0, 0.4) 100%
+  );
+  pointer-events: none;
+  z-index: 100;
+}
+
 .container {
   width: 100%;
   max-width: 940px;
@@ -38,16 +52,24 @@
 }
 
 .navWrapper {
-  margin-top: 24px;
+  margin-top: 32px;
 }
 
 /* === HEADER === */
+@keyframes headerFlicker {
+  0%, 95%, 100% { opacity: 1; }
+  96% { opacity: 0.6; }
+  97% { opacity: 1; }
+  98% { opacity: 0.4; }
+  99% { opacity: 0.9; }
+}
+
 .header {
   width: 100%;
   max-width: 940px;
-  padding: 12px 0;
-  margin-bottom: 16px;
-  border-bottom: 1px solid #00ff4120;
+  padding: 14px 0;
+  margin-bottom: 20px;
+  border-bottom: 1px solid rgba(0, 255, 65, 0.12);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -56,9 +78,17 @@
 .headerBrand {
   font-family: 'VT323', monospace;
   font-size: 16px;
-  color: #00ff41;
+  color: #ff3333;
   letter-spacing: 3px;
-  text-shadow: 0 0 5px rgba(0, 255, 65, 0.4);
+  text-shadow:
+    0 0 6px rgba(255, 51, 51, 0.5),
+    0 0 20px rgba(255, 51, 51, 0.2);
+  animation: headerFlicker 4s ease-in-out infinite;
+}
+
+.headerBrand::before {
+  content: '⚠ ';
+  font-size: 14px;
 }
 
 .headerLinks {
@@ -84,9 +114,9 @@
 .footer {
   width: 100%;
   max-width: 940px;
-  padding: 12px 0;
-  margin-top: 16px;
-  border-top: 1px solid #00ff4120;
+  padding: 14px 0;
+  margin-top: 24px;
+  border-top: 1px solid rgba(0, 255, 65, 0.12);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -95,7 +125,7 @@
 .footerText {
   font-family: 'VT323', monospace;
   font-size: 12px;
-  color: #00dd3860;
+  color: rgba(0, 221, 56, 0.45);
   letter-spacing: 1px;
 }
 
@@ -117,7 +147,7 @@
   }
 
   .navWrapper {
-    margin-top: 12px;
+    margin-top: 16px;
   }
 
   .footer {

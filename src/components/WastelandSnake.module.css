@@ -1,0 +1,334 @@
+/* ===== WastelandSnake.module.css ===== */
+
+/* ── Standalone chrome ── */
+.monitor {
+  position: relative;
+  width: 720px;
+  max-width: 95vw;
+  background: #1a1a1a;
+  border-radius: 18px;
+  padding: 24px 18px 18px;
+  box-shadow: 0 0 40px rgba(0, 255, 65, 0.08), inset 0 0 60px rgba(0, 0, 0, 0.5);
+  margin: 60px auto 0;
+  outline: none;
+}
+
+.powerLed {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #00ff41;
+  box-shadow: 0 0 8px #00ff41, 0 0 16px rgba(0, 255, 65, 0.4);
+}
+
+.crtScreen {
+  position: relative;
+  background: #0a0a0a;
+  border-radius: 12px;
+  overflow: hidden;
+  perspective: 1000px;
+}
+
+.wrapper {
+  transform: perspective(1000px) rotateX(0.5deg);
+}
+
+.scanlines {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent,
+    transparent 2px,
+    rgba(0, 0, 0, 0.15) 2px,
+    rgba(0, 0, 0, 0.15) 4px
+  );
+  z-index: 10;
+}
+
+.scanlineBeam {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 255, 65, 0.04) 50%,
+    transparent 100%
+  );
+  background-size: 100% 60px;
+  animation: scanBeam 8s linear infinite;
+  z-index: 11;
+}
+
+@keyframes scanBeam {
+  0% { background-position: 0 -60px; }
+  100% { background-position: 0 calc(100% + 60px); }
+}
+
+.vignette {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 60%, rgba(0, 0, 0, 0.55));
+  z-index: 12;
+}
+
+.terminalHeader {
+  display: flex;
+  align-items: center;
+  padding: 8px 14px;
+  background: rgba(0, 255, 65, 0.06);
+  border-bottom: 1px solid rgba(0, 255, 65, 0.12);
+}
+
+.dots { display: flex; gap: 6px; }
+.dot { width: 10px; height: 10px; border-radius: 50%; }
+.dotRed { background: #ff5f56; }
+.dotYellow { background: #ffbd2e; }
+.dotGreen { background: #27c93f; }
+
+.headerTitle {
+  flex: 1;
+  text-align: center;
+  font-family: 'VT323', 'Share Tech Mono', monospace;
+  font-size: 14px;
+  color: #00cc33;
+  text-shadow: 0 0 6px rgba(0, 255, 65, 0.4);
+}
+
+/* ── Embedded mode ── */
+.embeddedRoot {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  outline: none;
+}
+
+/* ── HUD ── */
+.hud {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 14px;
+  font-family: 'VT323', 'Share Tech Mono', monospace;
+  font-size: 16px;
+  color: #00cc33;
+  text-shadow: 0 0 6px rgba(0, 255, 65, 0.4);
+  border-bottom: 1px solid rgba(0, 255, 65, 0.12);
+}
+
+.hud strong {
+  color: #00ff41;
+}
+
+/* ── Board ── */
+.boardWrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 0;
+}
+
+.board {
+  font-family: 'VT323', 'Share Tech Mono', monospace;
+  font-size: 16px;
+  line-height: 16px;
+  background: #0a0a0a;
+  overflow: hidden;
+  user-select: none;
+}
+
+.row {
+  display: flex;
+  height: 16px;
+}
+
+.cell {
+  width: 16px;
+  height: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+/* Cell variants */
+.empty {
+  color: rgba(0, 255, 65, 0.08);
+}
+
+.snakeHead {
+  color: #00ff41;
+  text-shadow: 0 0 8px rgba(0, 255, 65, 0.7), 0 0 16px rgba(0, 255, 65, 0.3);
+  font-weight: bold;
+}
+
+.snakeBody {
+  color: #00cc33;
+  text-shadow: 0 0 4px rgba(0, 255, 65, 0.4);
+}
+
+.cap {
+  color: #ffb000;
+  text-shadow: 0 0 8px rgba(255, 176, 0, 0.6);
+}
+
+.battery {
+  color: #00ffff;
+  text-shadow: 0 0 8px rgba(0, 255, 255, 0.6);
+  animation: batterPulse 0.8s ease-in-out infinite;
+}
+
+@keyframes batterPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.barrier {
+  color: #ff3333;
+  text-shadow: 0 0 6px rgba(255, 51, 51, 0.5);
+}
+
+/* ── Title Screen ── */
+.titleArea {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 14px;
+  min-height: 420px;
+  gap: 16px;
+}
+
+.titleArt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: 'VT323', 'Share Tech Mono', monospace;
+  font-size: 10px;
+  line-height: 1.1;
+  color: #00ff41;
+  text-shadow: 0 0 8px rgba(0, 255, 65, 0.5);
+  white-space: pre;
+}
+
+.w {
+  display: block;
+}
+
+.titleSub {
+  font-family: 'VT323', 'Share Tech Mono', monospace;
+  font-size: 14px;
+  color: #00cc33;
+  text-shadow: 0 0 4px rgba(0, 255, 65, 0.3);
+  letter-spacing: 4px;
+}
+
+.titleLegend {
+  display: flex;
+  gap: 24px;
+  font-family: 'VT323', 'Share Tech Mono', monospace;
+  font-size: 14px;
+  color: #00cc33;
+}
+
+.capGlyph {
+  color: #ffb000;
+  text-shadow: 0 0 6px rgba(255, 176, 0, 0.5);
+  font-weight: bold;
+}
+
+.batteryGlyph {
+  color: #00ffff;
+  text-shadow: 0 0 6px rgba(0, 255, 255, 0.5);
+  font-weight: bold;
+}
+
+.barrierGlyph {
+  color: #ff3333;
+  text-shadow: 0 0 6px rgba(255, 51, 51, 0.5);
+  font-weight: bold;
+}
+
+.titleControls {
+  display: flex;
+  gap: 16px;
+  font-family: 'VT323', 'Share Tech Mono', monospace;
+  font-size: 14px;
+  color: rgba(0, 255, 65, 0.5);
+}
+
+.ctrl { display: flex; gap: 4px; }
+.k { color: #00ff41; }
+
+.titleStart {
+  font-family: 'VT323', 'Share Tech Mono', monospace;
+  font-size: 18px;
+  color: #00ff41;
+  text-shadow: 0 0 10px rgba(0, 255, 65, 0.5);
+  cursor: pointer;
+  animation: blinkText 1.2s step-end infinite;
+  margin-top: 8px;
+}
+
+@keyframes blinkText {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+/* ── Game Over ── */
+.gameOverArea {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 420px;
+  gap: 20px;
+  padding: 24px;
+}
+
+.goTitle {
+  font-family: 'VT323', 'Share Tech Mono', monospace;
+  font-size: 32px;
+  color: #ff3333;
+  text-shadow: 0 0 12px rgba(255, 51, 51, 0.6), 0 0 24px rgba(255, 51, 51, 0.3);
+  letter-spacing: 4px;
+}
+
+.goScore {
+  font-family: 'VT323', 'Share Tech Mono', monospace;
+  font-size: 18px;
+  color: #00cc33;
+}
+
+.goScore strong {
+  color: #00ff41;
+}
+
+.newHs {
+  font-family: 'VT323', 'Share Tech Mono', monospace;
+  font-size: 16px;
+  color: #ffb000;
+  text-shadow: 0 0 8px rgba(255, 176, 0, 0.5);
+  animation: blinkText 1s step-end infinite;
+}
+
+.goRestart {
+  font-family: 'VT323', 'Share Tech Mono', monospace;
+  font-size: 18px;
+  color: #00ff41;
+  text-shadow: 0 0 10px rgba(0, 255, 65, 0.5);
+  cursor: pointer;
+}
+
+.goRestart:first-of-type {
+  animation: blinkText 1.2s step-end infinite;
+}

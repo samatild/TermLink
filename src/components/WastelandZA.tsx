@@ -2,14 +2,15 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import styles from './WastelandZA.module.css';
+import type { SoundAPI } from './useSound';
 
 // ===== CONSTANTS =====
 const CELL_W = 12;
 const CELL_H = 14;
 const GRID_W = 60;
-const GRID_H = 25;
+const GRID_H = 35;
 const GAME_W = GRID_W * CELL_W;  // 720px
-const GAME_H = GRID_H * CELL_H;  // 350px
+const GAME_H = GRID_H * CELL_H;  // 490px
 const PLAYER_X = Math.floor(GRID_W / 2) * CELL_W + CELL_W / 2;
 const PLAYER_Y = Math.floor(GRID_H / 2) * CELL_H + CELL_H / 2;
 const ENEMY_SIZE = 28;
@@ -85,7 +86,13 @@ function mkPowerUp(): PowerUp {
   return { id: id(), gx, gy, kind, speed: 0.6 + Math.random() * 0.3, moveTimer: 0 };
 }
 
-export default function WastelandZA() {
+interface WastelandZAProps {
+  embedded?: boolean;
+  onExit?: () => void;
+  sound?: SoundAPI;
+}
+
+export default function WastelandZA({ embedded = false, onExit, sound }: WastelandZAProps) {
   const [screen, setScreen] = useState<GameScreen>('title');
   const [score, setScore] = useState(0);
   const [hs, setHs] = useState(0);
@@ -106,6 +113,8 @@ export default function WastelandZA() {
   const rafId = useRef(0);
   const titleRef = useRef<HTMLDivElement>(null);
   const lastFireRef = useRef(0);
+  const soundRef = useRef(sound);
+  soundRef.current = sound;
 
   const startGame = useCallback(() => {
     game.current = {
@@ -122,6 +131,7 @@ export default function WastelandZA() {
     setBooms([]); setBullets([]); setEnemies([]); setPowerups([]);
     setCx(PLAYER_X); setCy(PLAYER_Y);
     setBoostActive(false); setBoostTimeLeft(0);
+    soundRef.current?.playBgMusic();
     titleRef.current?.focus();
   }, [hs]);
 
@@ -185,12 +195,14 @@ export default function WastelandZA() {
             g.lives++;
             setLives(g.lives);
             g.booms.push({ id: id(), x: p.gx, y: p.gy, age: 0, maxAge: 10 });
+            soundRef.current?.playPowerup();
           } else if (p.kind === 'boost') {
             g.boostActive = true;
             g.boostTimer = BOOST_DURATION;
             setBoostActive(true);
             setBoostTimeLeft(BOOST_DURATION);
             g.booms.push({ id: id(), x: p.gx, y: p.gy, age: 0, maxAge: 10 });
+            soundRef.current?.playPowerup();
           }
           p.gx = -9999; // mark for removal
         }
@@ -266,12 +278,14 @@ export default function WastelandZA() {
             g.lives++;
             setLives(g.lives);
             g.booms.push({ id: id(), x: p.gx, y: p.gy, age: 0, maxAge: 10 });
+            soundRef.current?.playPowerup();
           } else if (p.kind === 'boost') {
             g.boostActive = true;
             g.boostTimer = BOOST_DURATION;
             setBoostActive(true);
             setBoostTimeLeft(BOOST_DURATION);
             g.booms.push({ id: id(), x: p.gx, y: p.gy, age: 0, maxAge: 10 });
+            soundRef.current?.playPowerup();
           }
           p.gx = -9999; // mark for removal
         }
@@ -287,11 +301,13 @@ export default function WastelandZA() {
           g.enemies = g.enemies.filter(e2 => e2.hp > 0);
           g.booms.push({ id: id(), x: PLAYER_X, y: PLAYER_Y, age: 0, maxAge: 20 });
           setLives(g.lives);
+          soundRef.current?.playPlayerHit();
           if (g.lives <= 0) {
             g.state = 'gameover';
             const h = Math.max(g.score, g.highScore);
             g.highScore = h; setHs(h);
             setScreen('gameover');
+            soundRef.current?.stopBgMusic();
           }
         }
       }
@@ -334,7 +350,8 @@ export default function WastelandZA() {
       g.bullets.push({ id: id(), x: PLAYER_X, y: PLAYER_Y, dx: dx/d, dy: dy/d });
     }
     setBullets([...g.bullets]);
-  }, []);
+    sound?.playShoot();
+  }, [sound]);
 
   // ---- KEYS ----
   useEffect(() => {
@@ -351,18 +368,31 @@ export default function WastelandZA() {
       } else if (screen === 'paused' && k === 'p') {
         g!.state = 'playing'; lastT.current = performance.now(); setScreen('playing');
       }
+      if (k === 'escape' && embedded && onExit) { e.preventDefault(); soundRef.current?.stopBgMusic(); onExit(); return; }
       if ([' ', 'arrowup','arrowdown','arrowleft','arrowright'].includes(k)) e.preventDefault();
     };
     const onUp = (e: KeyboardEvent) => { keys.current.delete(e.key.toLowerCase()); };
     document.addEventListener('keydown', onDown);
     document.addEventListener('keyup', onUp);
     return () => { document.removeEventListener('keydown', onDown); document.removeEventListener('keyup', onUp); };
-  }, [screen, startGame, tryFire]);
+  }, [screen, startGame, tryFire, embedded, onExit]);
 
-  // ===== TITLE =====
-  if (screen === 'title') {
+  // Stop bg music on unmount
+  useEffect(() => {
+    return () => { soundRef.current?.stopBgMusic(); };
+  }, []);
+
+  // Helper: wrap content in monitor chrome or return bare for embedded
+  const wrapChrome = (content: React.ReactNode, ref?: React.Ref<HTMLDivElement>) => {
+    if (embedded) {
+      return (
+        <div className={styles.embeddedRoot} ref={ref as React.Ref<HTMLDivElement>} tabIndex={0}>
+          {content}
+        </div>
+      );
+    }
     return (
-      <div className={styles.monitor} ref={titleRef} tabIndex={0}>
+      <div className={styles.monitor} ref={ref as React.Ref<HTMLDivElement>} tabIndex={0}>
         <div className={styles.powerLed}></div>
         <div className={styles.crtScreen}>
           <div className={styles.wrapper}>
@@ -375,176 +405,147 @@ export default function WastelandZA() {
               <div className={styles.headerTitle}>MATILDES // WASTELAND ZA</div>
               <div style={{ width: 54 }}></div>
             </div>
-            <div className={styles.titleArea}>
-              <div className={styles.titleArt}>
-  <span className={styles.w}> ██╗   ██╗ ██████╗ ██╗██████╗     ███████╗██╗ ██████╗ ███╗   ██╗</span>
-  <span className={styles.w}> ██║   ██║██╔═══██╗██║██╔══██╗    ██╔════╝██║██╔════╝ ████╗  ██║</span>
-  <span className={styles.w}> ██║   ██║██║   ██║██║██║  ██║    ███████╗██║██║  ███╗██╔██╗ ██║</span>
-  <span className={styles.w}> ╚██╗ ██╔╝██║   ██║██║██║  ██║    ╚════██║██║██║   ██║██║╚██╗██║</span>
-  <span className={styles.w}>  ╚████╔╝ ╚██████╔╝██║██████╔╝    ███████║██║╚██████╔╝██║ ╚████║</span>
-  <span className={styles.w}>   ╚═══╝   ╚═════╝ ╚═╝╚═════╝     ╚══════╝╚═╝ ╚═════╝ ╚═╝  ╚═══╝</span>
-              </div>
-              <div className={styles.titleSub}>DEFEND THE WASTELAND</div>
-              <div className={styles.titleEnemyShowcase}>
-                <img src="/wasteland/svgs/ghoul.svg" className={styles.enemyShowcaseImg} alt="" />
-                <img src="/wasteland/svgs/drone.svg" className={styles.enemyShowcaseImg} alt="" />
-                <img src="/wasteland/svgs/rad-beast.svg" className={styles.enemyShowcaseImg} alt="" />
-                <img src="/wasteland/svgs/mutant.svg" className={styles.enemyShowcaseImg} alt="" />
-              </div>
-              <div className={styles.titleControls}>
-                <div className={styles.ctrl}><span className={styles.k}>WASD</span>/<span className={styles.k}>ARROWS</span> Move</div>
-                <div className={styles.ctrl}><span className={styles.k}>SPACE</span> Shoot</div>
-                <div className={styles.ctrl}><span className={styles.k}>P</span> Pause</div>
-              </div>
-              <div className={styles.titleStart} onClick={startGame}>[ CLICK OR PRESS SPACE ]</div>
-            </div>
+            {content}
           </div>
           <div className={styles.scanlines}></div>
           <div className={styles.scanlineBeam}></div>
           <div className={styles.vignette}></div>
         </div>
       </div>
+    );
+  };
+
+  // ===== TITLE =====
+  if (screen === 'title') {
+    return wrapChrome(
+      <div className={styles.titleArea}>
+        <div className={styles.titleArt}>
+          <span className={styles.w}>{'█   █ ▄▀▄ ▄▀▀ ▀█▀ █▀▀ █   ▄▀▄ █▄ █ █▀▄'}</span>
+          <span className={styles.w}>{'█ █ █ █▀█ ▀▄▄  █  █▀▀ █   █▀█ █ ▀█ █ █'}</span>
+          <span className={styles.w}>{'▀▀ ▀▀ ▀ ▀ ▀▀▀  ▀  ▀▀▀ ▀▀▀ ▀ ▀ ▀  ▀ ▀▀ '}</span>
+          <span className={styles.w}>{'              ▀█  ▄▀▄                   '}</span>
+          <span className={styles.w}>{'              █▄  █▀█                   '}</span>
+          <span className={styles.w}>{'              ▀▀▀ ▀ ▀                   '}</span>
+        </div>
+        <div className={styles.titleSub}>DEFEND THE WASTELAND</div>
+        <div className={styles.titleEnemyShowcase}>
+          <img src="/wasteland/svgs/ghoul.svg" className={styles.enemyShowcaseImg} alt="" />
+          <img src="/wasteland/svgs/drone.svg" className={styles.enemyShowcaseImg} alt="" />
+          <img src="/wasteland/svgs/rad-beast.svg" className={styles.enemyShowcaseImg} alt="" />
+          <img src="/wasteland/svgs/mutant.svg" className={styles.enemyShowcaseImg} alt="" />
+        </div>
+        <div className={styles.titleControls}>
+          <div className={styles.ctrl}><span className={styles.k}>WASD</span>/<span className={styles.k}>ARROWS</span> Move</div>
+          <div className={styles.ctrl}><span className={styles.k}>SPACE</span> Shoot</div>
+          <div className={styles.ctrl}><span className={styles.k}>P</span> Pause</div>
+          {embedded && <div className={styles.ctrl}><span className={styles.k}>ESC</span> Exit game</div>}
+        </div>
+        <div className={styles.titleStart} onClick={startGame}>[ CLICK OR PRESS SPACE ]</div>
+      </div>,
+      titleRef,
     );
   }
 
   // ===== GAME OVER =====
   if (screen === 'gameover') {
-    return (
-      <div className={styles.monitor}>
-        <div className={styles.powerLed}></div>
-        <div className={styles.crtScreen}>
-          <div className={styles.wrapper}>
-            <div className={styles.terminalHeader}>
-              <div className={styles.dots}>
-                <div className={`${styles.dot} ${styles.dotRed}`}></div>
-                <div className={`${styles.dot} ${styles.dotYellow}`}></div>
-                <div className={`${styles.dot} ${styles.dotGreen}`}></div>
-              </div>
-              <div className={styles.headerTitle}>MATILDES // WASTELAND ZA</div>
-              <div style={{ width: 54 }}></div>
-            </div>
-            <div className={styles.gameOverArea}>
-              <div className={styles.goArt}>
-  <span className={styles.goR}>  ██╗   ██╗ ██████╗ ██╗   ██╗    ██████╗ ███████╗███████╗██████╗ ███████╗██╗███████╗</span>
-  <span className={styles.goR}>  ╚██╗ ██╔╝██╔═══██╗██║   ██║    ██╔══██╗██╔════╝██╔════╝██╔══██╗██╔════╝██║██╔════╝</span>
-  <span className={styles.goR}>   ╚████╔╝ ██║   ██║██║   ██║    ██║  ██║█████╗  █████╗  ██████╔╝███████╗██║███████╗</span>
-  <span className={styles.goR}>    ╚██╔╝  ██║   ██║██║   ██║    ██║  ██║██╔══╝  ██╔══╝  ██╔══██╗╚════██║██║╚════██║</span>
-  <span className={styles.goR}>     ██║   ╚██████╔╝╚██████╔╝    ██████╔╝███████╗███████╗██║  ██║███████║██║███████║</span>
-  <span className={styles.goR}>     ╚═╝    ╚═════╝  ╚═════╝     ╚═════╝ ╚══════╝╚══════╝╚═╝  ╚═╝╚══════╝╚═╝╚══════╝</span>
-              </div>
-              <div className={styles.goScore}>SCORE: <strong>{score}</strong> &nbsp; WAVE: <strong>{wave}</strong></div>
-              {score >= hs && score > 0 && <div className={styles.newHs}>// NEW HIGH SCORE //</div>}
-              <div className={styles.goRestart} onClick={startGame}>[ CLICK OR PRESS SPACE ]</div>
-            </div>
-          </div>
-          <div className={styles.scanlines}></div>
-          <div className={styles.scanlineBeam}></div>
-          <div className={styles.vignette}></div>
+    return wrapChrome(
+      <div className={styles.gameOverArea}>
+        <div className={styles.goArt}>
+          <span className={styles.goR}>{'▀▄ ▄▀ ▄▀▄ █ █   █▀▄ █ █▀▀ █▀▄'}</span>
+          <span className={styles.goR}>{'  █   █ █ █ █   █ █ █ █▀▀ █ █'}</span>
+          <span className={styles.goR}>{'  ▀   ▀▀▀ ▀▀▀   ▀▀  ▀ ▀▀▀ ▀▀ '}</span>
         </div>
-      </div>
+        <div className={styles.goScore}>SCORE: <strong>{score}</strong> &nbsp; WAVE: <strong>{wave}</strong></div>
+        {score >= hs && score > 0 && <div className={styles.newHs}>// NEW HIGH SCORE //</div>}
+        <div className={styles.goRestart} onClick={startGame}>[ CLICK OR PRESS SPACE ]</div>
+        {embedded && <div className={styles.goRestart} onClick={onExit}>[ ESC TO EXIT ]</div>}
+      </div>,
     );
   }
 
   // ===== PLAYING / PAUSED =====
-  return (
-    <div className={styles.monitor}>
-      <div className={styles.powerLed}></div>
-      <div className={styles.crtScreen}>
-        <div className={styles.wrapper}>
-          <div className={styles.terminalHeader}>
-            <div className={styles.dots}>
-              <div className={`${styles.dot} ${styles.dotRed}`}></div>
-              <div className={`${styles.dot} ${styles.dotYellow}`}></div>
-              <div className={`${styles.dot} ${styles.dotGreen}`}></div>
-            </div>
-            <div className={styles.headerTitle}>MATILDES // WASTELAND ZA</div>
-            <div style={{ width: 54 }}></div>
-          </div>
-          <div className={styles.hud}>
-            <span>SCORE: <strong>{String(score).padStart(6,'0')}</strong></span>
-            <span>WAVE: <strong>{wave}</strong></span>
-            <span>LIVES: <strong>{'♥'.repeat(lives)}</strong></span>
-            {boostActive && <span className={styles.boostTag}>[ BOOST: {boostTimeLeft}s ]</span>}
-            {screen === 'paused' && <span className={styles.pauseTag}>[ PAUSED — P ]</span>}
-          </div>
-          <div className={styles.gameAreaWithSbar}>
-            {/* Game canvas */}
-            <div className={styles.gameArea}>
-              {enemies.map(e => (
-                <img
-                  key={e.id}
-                  src={`/wasteland/svgs/${e.kind}.svg`}
-                  className={styles.enemy}
-                  style={{ left: e.gx - ENEMY_SIZE/2, top: e.gy - ENEMY_SIZE/2, width: ENEMY_SIZE, height: ENEMY_SIZE }}
-                  alt=""
-                />
-              ))}
-              {powerups.map(p => (
-                <img
-                  key={p.id}
-                  src={POWERUP_DEF[p.kind].svg}
-                  className={p.kind === 'boost' ? styles.powerupBoost : styles.powerupHealth}
-                  style={{ left: p.gx - POWERUP_SIZE/2, top: p.gy - POWERUP_SIZE/2, width: POWERUP_SIZE, height: POWERUP_SIZE }}
-                  alt=""
-                />
-              ))}
-              {bullets.map(b => (
-                <div key={b.id} className={styles.bullet} style={{ left: b.x - 3, top: b.y - 3 }} />
-              ))}
-              {booms.map(b => (
-                <div
-                  key={b.id}
-                  className={b.age < b.maxAge * 0.5 ? styles.boomF : styles.boomE}
-                  style={{ left: b.x - 12, top: b.y - 12 }}
-                />
-              ))}
-              <img
-                src="/wasteland/svgs/mainchar.svg"
-                className={styles.player}
-                style={{ left: PLAYER_X - 16, top: PLAYER_Y - 16 }}
-                alt=""
-              />
-              <img
-                src="/wasteland/svgs/crosshair.svg"
-                className={styles.crosshair}
-                style={{ left: cx - CROSSHAIR_SIZE/2, top: cy - CROSSHAIR_SIZE/2, width: CROSSHAIR_SIZE, height: CROSSHAIR_SIZE }}
-                alt=""
-              />
-            </div>
-            {/* Scoreboard sidebar */}
-            <div className={styles.scoreboard}>
-              <div className={styles.sbTitle}>TARGETS</div>
-              {([
-                { kind: 'ghoul',      label: 'GHOUL',      pts: 10 },
-                { kind: 'mutant',     label: 'MUTANT',     pts: 25 },
-                { kind: 'drone',      label: 'DRONE',      pts: 15 },
-                { kind: 'rad-beast',  label: 'RAD-BEAST',  pts: 20 },
-              ] as const).map(item => (
-                <div key={item.kind} className={styles.sbRow}>
-                  <img src={`/wasteland/svgs/${item.kind}.svg`} className={styles.sbImg} alt="" />
-                  <span className={styles.sbName}>{item.label}</span>
-                  <span className={styles.sbPts}>+{item.pts}</span>
-                </div>
-              ))}
-              <div className={styles.sbDivider}></div>
-              <div className={styles.sbTitle}>POWER-UPS</div>
-              {([
-                { kind: 'health' as PowerUpKind, label: '+1 LIFE', pts: '' },
-                { kind: 'boost' as PowerUpKind,  label: 'x2 SHOT',  pts: '10s' },
-              ]).map(item => (
-                <div key={item.kind} className={styles.sbRow}>
-                  <img src={POWERUP_DEF[item.kind].svg} className={styles.sbImg} alt="" />
-                  <span className={styles.sbName}>{item.label}</span>
-                  <span className={item.kind === 'boost' ? styles.sbPtsBoost : styles.sbPts}>{item.pts}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-        <div className={styles.scanlines}></div>
-        <div className={styles.scanlineBeam}></div>
-        <div className={styles.vignette}></div>
+  return wrapChrome(
+    <>
+      <div className={styles.hud}>
+        <span>SCORE: <strong>{String(score).padStart(6,'0')}</strong></span>
+        <span>WAVE: <strong>{wave}</strong></span>
+        <span>LIVES: <strong>{'♥'.repeat(lives)}</strong></span>
+        {boostActive && <span className={styles.boostTag}>[ BOOST: {boostTimeLeft}s ]</span>}
+        {screen === 'paused' && <span className={styles.pauseTag}>[ PAUSED — P ]</span>}
       </div>
-    </div>
+      <div className={styles.gameAreaWithSbar}>
+        {/* Game canvas */}
+        <div className={styles.gameArea}>
+          {enemies.map(e => (
+            <img
+              key={e.id}
+              src={`/wasteland/svgs/${e.kind}.svg`}
+              className={styles.enemy}
+              style={{ left: e.gx - ENEMY_SIZE/2, top: e.gy - ENEMY_SIZE/2, width: ENEMY_SIZE, height: ENEMY_SIZE }}
+              alt=""
+            />
+          ))}
+          {powerups.map(p => (
+            <img
+              key={p.id}
+              src={POWERUP_DEF[p.kind].svg}
+              className={p.kind === 'boost' ? styles.powerupBoost : styles.powerupHealth}
+              style={{ left: p.gx - POWERUP_SIZE/2, top: p.gy - POWERUP_SIZE/2, width: POWERUP_SIZE, height: POWERUP_SIZE }}
+              alt=""
+            />
+          ))}
+          {bullets.map(b => (
+            <div key={b.id} className={styles.bullet} style={{ left: b.x - 3, top: b.y - 3 }} />
+          ))}
+          {booms.map(b => (
+            <div
+              key={b.id}
+              className={b.age < b.maxAge * 0.5 ? styles.boomF : styles.boomE}
+              style={{ left: b.x - 12, top: b.y - 12 }}
+            />
+          ))}
+          <img
+            src="/wasteland/svgs/mainchar.svg"
+            className={styles.player}
+            style={{ left: PLAYER_X - 16, top: PLAYER_Y - 16 }}
+            alt=""
+          />
+          <img
+            src="/wasteland/svgs/crosshair.svg"
+            className={styles.crosshair}
+            style={{ left: cx - CROSSHAIR_SIZE/2, top: cy - CROSSHAIR_SIZE/2, width: CROSSHAIR_SIZE, height: CROSSHAIR_SIZE }}
+            alt=""
+          />
+        </div>
+        {/* Scoreboard sidebar */}
+        <div className={styles.scoreboard}>
+          <div className={styles.sbTitle}>TARGETS</div>
+          {([
+            { kind: 'ghoul',      label: 'GHOUL',      pts: 10 },
+            { kind: 'mutant',     label: 'MUTANT',     pts: 25 },
+            { kind: 'drone',      label: 'DRONE',      pts: 15 },
+            { kind: 'rad-beast',  label: 'RAD-BEAST',  pts: 20 },
+          ] as const).map(item => (
+            <div key={item.kind} className={styles.sbRow}>
+              <img src={`/wasteland/svgs/${item.kind}.svg`} className={styles.sbImg} alt="" />
+              <span className={styles.sbName}>{item.label}</span>
+              <span className={styles.sbPts}>+{item.pts}</span>
+            </div>
+          ))}
+          <div className={styles.sbDivider}></div>
+          <div className={styles.sbTitle}>POWER-UPS</div>
+          {([
+            { kind: 'health' as PowerUpKind, label: '+1 LIFE', pts: '' },
+            { kind: 'boost' as PowerUpKind,  label: 'x2 SHOT',  pts: '10s' },
+          ]).map(item => (
+            <div key={item.kind} className={styles.sbRow}>
+              <img src={POWERUP_DEF[item.kind].svg} className={styles.sbImg} alt="" />
+              <span className={styles.sbName}>{item.label}</span>
+              <span className={item.kind === 'boost' ? styles.sbPtsBoost : styles.sbPts}>{item.pts}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </>,
   );
 }
